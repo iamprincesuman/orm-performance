@@ -1,0 +1,57 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.11'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.prince'
+version = '0.0.1-SNAPSHOT'
+description = 'Demonstrates N+1 query problem, JVM heap memory issues, GC pressure, and batched processing solutions'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	runtimeOnly 'org.postgresql:postgresql'
+	implementation 'org.flywaydb:flyway-database-postgresql'
+	
+	// Micrometer for JVM metrics exposure
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+	
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+bootRun {
+	// JVM flags for observing GC behavior in JConsole
+	jvmArgs = [
+		'-Xms256m',
+		'-Xmx512m',
+		'-XX:+UseG1GC',
+		'-XX:MaxGCPauseMillis=200',
+		'-Xlog:gc*:file=./gc.log:time,uptime,level,tags:filecount=5,filesize=10m',
+		'-Dcom.sun.management.jmxremote',
+		'-Dcom.sun.management.jmxremote.port=9010',
+		'-Dcom.sun.management.jmxremote.local.only=false',
+		'-Dcom.sun.management.jmxremote.authenticate=false',
+		'-Dcom.sun.management.jmxremote.ssl=false'
+	]
+}

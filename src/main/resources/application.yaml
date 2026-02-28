@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: orm-performance
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/orm_lab
+    username: orm_user
+    password: password
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false  # Set to true to see SQL queries in logs
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        generate_statistics: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+# Application-specific configuration
+app:
+  data:
+    order-count: 10000        # Number of orders to generate (10K = good demo size)
+    items-per-order: 25       # Items per order (creates 250K items total)
+
+# Actuator endpoints for JConsole and monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN           # Set to DEBUG to see all SQL
+    org.hibernate.stat: INFO          # Hibernate statistics
+    com.prince.orm_performance: INFO  # Our application logs
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+server:
+  port: 8081
